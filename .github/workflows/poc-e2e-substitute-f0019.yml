@@ -9,8 +9,7 @@ name: "POC substitute (issue_comment) for e2e-checks.yaml job build-and-test ste
 # issue_comment on the PR, and the PR head is checked out via refs/pull/<n>/head
 # (equivalent of ref: github.event.pull_request.head.sha).
 on:
-  issue_comment:
-    types: [ created ]
+  workflow_dispatch: {}   # DISABLED after evidence collection (was: issue_comment created)
 permissions:
   contents: read
 jobs:

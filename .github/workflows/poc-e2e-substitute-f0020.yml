@@ -8,8 +8,7 @@ name: "POC substitute (issue_comment) for e2e-checks.yaml job build-and-test ste
 # pull_request_target startup-fails in this mirror, so the entry event is substituted with
 # issue_comment on the PR, and the PR head is checked out via refs/pull/<n>/head.
 on:
-  issue_comment:
-    types: [ created ]
+  workflow_dispatch: {}   # DISABLED after evidence collection (was: issue_comment created)
 permissions:
   contents: read
 jobs:
