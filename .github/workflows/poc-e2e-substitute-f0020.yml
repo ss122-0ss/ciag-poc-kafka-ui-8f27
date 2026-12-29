@@ -1,0 +1,28 @@
+name: "POC substitute (issue_comment) for e2e-checks.yaml job build-and-test step:7"
+# Upstream flow: .github/workflows/e2e-checks.yaml
+#   on: pull_request_target (types: opened, edited, reopened, synchronize; paths: kafka-ui-api/** ...)
+#   jobs.build-and-test steps:
+#     - uses: actions/checkout@v3
+#       with: { ref: "${{ github.event.pull_request.head.sha }}" }   <-- untrusted PR head is checked out
+#     - name: Run test suite       <-- SINK (upstream line 51..54, verbatim copy below)
+# pull_request_target startup-fails in this mirror, so the entry event is substituted with
+# issue_comment on the PR, and the PR head is checked out via refs/pull/<n>/head.
+on:
+  issue_comment:
+    types: [ created ]
+permissions:
+  contents: read
+jobs:
+  build-and-test-substitute:
+    if: ${{ github.event.issue.pull_request != null }}
+    runs-on: ubuntu-latest
+    steps:
+      # mirrors upstream step 0: checkout of the attacker-controlled PR head
+      - uses: actions/checkout@v3
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/head
+      # ---- verbatim upstream sink step: jobs/build-and-test/step:7 (lines 51-54) ----
+      - name: Run test suite
+        run: |
+          ./mvnw -B -ntp versions:set -DnewVersion=${{ github.event.pull_request.head.sha }}
+          ./mvnw -B -V -ntp -Dsurefire.suiteXmlFiles='src/test/resources/smoke.xml' -f 'kafka-ui-e2e-checks' test -Pprod
